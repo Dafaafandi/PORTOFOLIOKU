@@ -1,584 +1,328 @@
-import { useEffect, useState } from "react";
-import { Analytics } from "@vercel/analytics/react";
-import { SpeedInsights } from "@vercel/speed-insights/react";
-import VuePhotoSlider from "./components/VuePhotoSlider";
-import { filters, projects } from "./data/projects";
+import { useState } from "react";
 import "./styles/portfolio.css";
 
-const cvUrl = "/downloads/CV%20Muhammad%20Abi%20Dafa%20Afandi.pdf";
+const jpegImages = new Set([
+    "about",
+    "cover",
+    "education-portrait",
+    "graduation-detail",
+    "graduation-wide",
+    "hard-api",
+    "hard-laravel",
+    "soft-skills-team",
+    "thanks",
+]);
+const image = (name) =>
+    `/images/portfolio-${name}.${jpegImages.has(name) ? "jpg" : "png"}`;
 
-function useReveal() {
-    useEffect(() => {
-        const items = document.querySelectorAll(".reveal");
-        if (!("IntersectionObserver" in window)) {
-            items.forEach((item) => item.classList.add("is-visible"));
-            return undefined;
-        }
-        const observer = new IntersectionObserver(
-            (entries) =>
-                entries.forEach((entry) => {
-                    if (entry.isIntersecting) {
-                        entry.target.classList.add("is-visible");
-                        observer.unobserve(entry.target);
-                    }
-                }),
-            { threshold: 0.12 },
-        );
-        items.forEach((item) => observer.observe(item));
-        return () => observer.disconnect();
-    }, []);
-}
-
-function usePointerGlow() {
-    useEffect(() => {
-        const targets = document.querySelectorAll(
-            ".project-card, .project-showcase, .portrait-frame",
-        );
-        const updateGlow = (event) => {
-            const target = event.currentTarget;
-            const bounds = target.getBoundingClientRect();
-            target.style.setProperty(
-                "--pointer-x",
-                `${event.clientX - bounds.left}px`,
-            );
-            target.style.setProperty(
-                "--pointer-y",
-                `${event.clientY - bounds.top}px`,
-            );
-        };
-        targets.forEach((target) =>
-            target.addEventListener("pointermove", updateGlow),
-        );
-        return () =>
-            targets.forEach((target) =>
-                target.removeEventListener("pointermove", updateGlow),
-            );
-    }, []);
-}
-
-function Header({ onNavigate }) {
+function Header() {
     const [open, setOpen] = useState(false);
-    const toggle = () => setOpen((value) => !value);
-    const close = () => setOpen(false);
-
-    useEffect(() => {
-        const onKeyDown = (event) => event.key === "Escape" && close();
-        const onClick = (event) => {
-            if (open && !event.target.closest(".site-header")) close();
-        };
-        document.addEventListener("keydown", onKeyDown);
-        document.addEventListener("click", onClick);
-        return () => {
-            document.removeEventListener("keydown", onKeyDown);
-            document.removeEventListener("click", onClick);
-        };
-    }, [open]);
-
-    const navigate = (event) => {
-        close();
-        onNavigate?.(event);
-    };
-
+    const links = [
+        ["top", "Home"],
+        ["education", "Photo"],
+        ["about", "About Me"],
+        ["contact", "Contact"],
+    ];
     return (
         <header className="site-header">
-            <a
-                className="brand"
-                href="#top"
-                aria-label="Dafa Afandi, kembali ke atas"
-                onClick={navigate}
-            >
-                <span>DA</span>
-                <small>DEVELOPER / 2026</small>
+            <a className="brand" href="#top">
+                Muhammad Abi Dafa Afandi
             </a>
+            <nav
+                className={`site-nav${open ? " is-open" : ""}`}
+                aria-label="Navigasi utama"
+            >
+                {links.map(([id, label]) => (
+                    <a key={id} href={`#${id}`} onClick={() => setOpen(false)}>
+                        {label}
+                    </a>
+                ))}
+            </nav>
             <button
-                className="menu-toggle"
+                className={`menu-toggle${open ? " is-open" : ""}`}
                 type="button"
-                aria-expanded={open}
-                aria-controls="siteNav"
                 aria-label={open ? "Tutup navigasi" : "Buka navigasi"}
-                onClick={(event) => {
-                    event.stopPropagation();
-                    toggle();
-                }}
+                aria-expanded={open}
+                onClick={() => setOpen(!open)}
             >
                 <span />
                 <span />
             </button>
-            <nav
-                className={`site-nav${open ? " is-open" : ""}`}
-                id="siteNav"
-                aria-label="Navigasi utama"
-            >
-                <a href="#work" onClick={navigate}>
-                    Karya
-                </a>
-                <a href="#stack" onClick={navigate}>
-                    Stack
-                </a>
-                <a href="#about" onClick={navigate}>
-                    Tentang
-                </a>
-                <a href="#contact" className="nav-cta" onClick={navigate}>
-                    Mari ngobrol <span>↗</span>
-                </a>
-            </nav>
         </header>
     );
 }
 
-function ProjectShowcase({ project }) {
-    const images = [
-        project.image,
-        ...(project.secondaryImage ? [project.secondaryImage] : []),
-    ];
-    return (
-        <article className="showcase-slide is-active">
-            <div className="showcase-visual">
-                <span className="showcase-kicker">
-                    PROJECT {project.number} /{" "}
-                    {project.categories.join(" + ").toUpperCase()}
-                </span>
-                <VuePhotoSlider
-                    images={images}
-                    altPrefix={`Preview ${project.title}`}
-                />
-            </div>
-            <div className="showcase-copy">
-                <p className="project-type">{project.type}</p>
-                <h3>{project.title}</h3>
-                <p>{project.description}</p>
-                <div className="showcase-tags">
-                    {project.stack.map((technology) => (
-                        <span key={technology}>{technology}</span>
-                    ))}
-                </div>
-                <p className="project-status">{project.status}</p>
-            </div>
-        </article>
-    );
-}
-
-function ProjectCard({ project, featured }) {
-    const images = [
-        project.image,
-        ...(project.secondaryImage ? [project.secondaryImage] : []),
-    ];
-    return (
-        <article
-            className={`project-card${featured ? " project-card-featured" : ""} reveal`}
-            data-category={project.categories.join(",")}
-        >
-            <div className="project-image">
-                <span className="project-index">{project.number}</span>
-                <VuePhotoSlider
-                    images={images}
-                    altPrefix={`Tampilan ${project.title}`}
-                />
-            </div>
-            <div className="project-meta">
-                {featured && (
-                    <span className="featured-label">FEATURED EXPLORATION</span>
-                )}
-                <p className="project-type">{project.type}</p>
-                <h3>{project.title}</h3>
-                <p className="project-description">{project.description}</p>
-                <ul className="tags">
-                    {project.stack.map((technology) => (
-                        <li key={technology}>{technology}</li>
-                    ))}
-                </ul>
-                <p className="project-status">{project.status}</p>
-            </div>
-        </article>
-    );
-}
-
-function WorkSection() {
-    const [filter, setFilter] = useState("all");
-    const [slide, setSlide] = useState(0);
-    const visibleProjects = projects.filter(
-        (project) => filter === "all" || project.categories.includes(filter),
-    );
-    const current = visibleProjects[slide] || visibleProjects[0];
-    const move = (direction) =>
-        setSlide(
-            (value) =>
-                (value + direction + visibleProjects.length) %
-                visibleProjects.length,
-        );
-
-    return (
-        <section className="work-section section-shell" id="work">
-            <div className="section-heading reveal">
-                <span className="section-number">01</span>
-                <div>
-                    <p className="eyebrow">Top 3 projects</p>
-                    <h2>
-                        Beberapa hal yang
-                        <br />
-                        <em>saya bangun.</em>
-                    </h2>
-                </div>
-                <p className="section-intro">
-                    Pilihan project yang menunjukkan cara saya merancang
-                    interface, menyusun alur aplikasi, dan mengubah kebutuhan
-                    menjadi produk yang bisa digunakan.
-                </p>
-            </div>
-            <div
-                className="project-filters"
-                role="group"
-                aria-label="Filter project"
-            >
-                {filters.map(([value, label]) => (
-                    <button
-                        key={value}
-                        className={`filter-button${filter === value ? " is-active" : ""}`}
-                        type="button"
-                        data-filter={value}
-                        aria-pressed={filter === value}
-                        onClick={() => {
-                            setFilter(value);
-                            setSlide(0);
-                        }}
-                    >
-                        {label}
-                        {value === "all" && <span>{projects.length}</span>}
-                    </button>
-                ))}
-            </div>
-            <div
-                className="project-showcase"
-                tabIndex="0"
-                aria-label="Project showcase"
-                aria-live="polite"
-            >
-                <ProjectShowcase project={current} />
-                <div className="showcase-controls">
-                    <button
-                        className="showcase-button"
-                        type="button"
-                        aria-label="Project sebelumnya"
-                        onClick={() => move(-1)}
-                    >
-                        ←
-                    </button>
-                    <div className="showcase-dots">
-                        {visibleProjects.map((project, index) => (
-                            <button
-                                key={project.number}
-                                type="button"
-                                className={`showcase-dot${slide === index ? " is-active" : ""}`}
-                                aria-label={`Lihat project ${project.number}`}
-                                aria-pressed={slide === index}
-                                onClick={() => setSlide(index)}
-                            />
-                        ))}
-                    </div>
-                    <button
-                        className="showcase-button"
-                        type="button"
-                        aria-label="Project berikutnya"
-                        onClick={() => move(1)}
-                    >
-                        →
-                    </button>
-                    <span className="showcase-counter">
-                        <b>{String(slide + 1).padStart(2, "0")}</b> /{" "}
-                        {String(projects.length).padStart(2, "0")}
-                    </span>
-                </div>
-            </div>
-            <div className="project-grid">
-                {visibleProjects.map((project, index) => (
-                    <ProjectCard
-                        key={project.title}
-                        project={project}
-                        featured={project.number === "03"}
-                    />
-                ))}
-            </div>
-            <p className="more-projects">
-                <span>TOP 3</span> Tiga project pilihan yang merepresentasikan
-                fokus dan kemampuan saya.
-            </p>
-        </section>
-    );
-}
-
-export default function App() {
-    useReveal();
-    usePointerGlow();
+function App() {
     return (
         <>
-            <a className="skip-link" href="#content">
-                Lewati ke konten
-            </a>
             <Header />
-            <main id="content">
-                <section className="hero section-shell" id="top">
-                    <div className="hero-intro reveal">
-                        <p className="kicker">
-                            <span className="dot" /> Terbuka untuk proyek &
-                            magang
-                        </p>
-                        <p className="hero-role">
-                            WEB DEVELOPER <span>·</span> MOBILE DEVELOPER{" "}
-                            <span>·</span> BACKEND EXPLORER
-                        </p>
+            <main>
+                <section className="page-section cover-page" id="top">
+                    <img
+                        className="cover-photo"
+                        src={image("cover")}
+                        alt="Dafa saat menjadi staf ahli Himpunan Mahasiswa Kampus Lamongan"
+                        fetchPriority="high"
+                    />
+                    <div className="cover-copy">
                         <h1>
-                            Membangun produk digital yang <em>berguna.</em>
+                            My <span>Portfolio</span>
                         </h1>
-                        <p className="hero-copy">
-                            Saya Dafa, developer yang membangun pengalaman web,
-                            aplikasi mobile, dan sistem backend dengan perhatian
-                            pada detail, struktur, dan cara orang menggunakan
-                            produk digital.
+                        <div className="presented">
+                            <span>Presented by</span>
+                            <strong>Dafa</strong>
+                        </div>
+                        <a className="explore-button" href="#about">
+                            Explore Now
+                        </a>
+                    </div>
+                </section>
+
+                <section className="page-section about-page" id="about">
+                    <div className="about-copy">
+                        <h2 className="page-title">About Me</h2>
+                        <p>
+                            Lulusan Diploma III Teknik Informatika dari
+                            Politeknik Elektronika Negeri Surabaya (PENS) dengan
+                            minat dan pengalaman di bidang Web Development dan
+                            Software Development. Memiliki pengalaman sebagai
+                            Software Developer serta pengalaman mengembangkan
+                            aplikasi menggunakan Laravel, PHP, JavaScript,
+                            MySQL, Flutter dll. Terbiasa mempelajari teknologi
+                            baru, bekerja secara mandiri maupun dalam tim, serta
+                            menyelesaikan tugas pengembangan aplikasi sesuai
+                            kebutuhan.
                         </p>
-                        <div className="hero-actions">
-                            <a className="button button-accent" href="#work">
-                                Lihat karya <span>↓</span>
-                            </a>
-                            <a
-                                className="button button-dark"
-                                href={cvUrl}
-                                download
-                            >
-                                Download CV <span>↓</span>
-                            </a>
-                            <a
-                                className="text-link"
-                                href="mailto:Dafaafandi946@gmail.com"
-                            >
-                                Dafaafandi946@gmail.com <span>↗</span>
-                            </a>
+                    </div>
+                    <img
+                        className="about-photo"
+                        src={image("about")}
+                        alt="Foto gedung kampus hitam putih"
+                        loading="lazy"
+                    />
+                </section>
+
+                <section className="page-section education-page" id="education">
+                    <div className="education-info">
+                        <img
+                            className="education-portrait"
+                            src={image("education-portrait")}
+                            alt="Dafa mengenakan jas almamater"
+                            loading="lazy"
+                        />
+                        <div className="education-copy">
+                            <strong>Teknik Informatika</strong>
+                            <span>POLITEKNIK ELEKTRONIKA NEGERI SURABAYA</span>
+                            <span>2023-2026</span>
+                            <span>IPK, 3,47</span>
+                            <strong className="competency-title">
+                                Bidang Kompetensi
+                            </strong>
+                            <ul>
+                                <li>Web Developer</li>
+                                <li>Fullstack developer</li>
+                                <li>Mobile Developer</li>
+                                <li>Software Developer</li>
+                            </ul>
                         </div>
                     </div>
-                    <div className="hero-aside reveal reveal-delay">
-                        <div className="portrait-frame">
+                    <div className="graduation-photos">
+                        <h2 className="page-title">Education</h2>
+                        <img
+                            src={image("graduation-wide")}
+                            alt="Momen wisuda di Politeknik Elektronika Negeri Surabaya"
+                            loading="lazy"
+                        />
+                        <img
+                            src={image("graduation-detail")}
+                            alt="Penyerahan penghargaan saat wisuda"
+                            loading="lazy"
+                        />
+                    </div>
+                </section>
+
+                <section className="page-section soft-page">
+                    <div className="soft-photos">
+                        <img
+                            src={image("soft-skills-team")}
+                            alt="Ilustrasi kerja sama dan soft skills"
+                            loading="lazy"
+                        />
+                        <img
+                            src={image("soft-skills-person")}
+                            alt="Ilustrasi kemampuan interpersonal"
+                            loading="lazy"
+                        />
+                    </div>
+                    <div className="soft-copy">
+                        <h2 className="page-title">Soft Skill</h2>
+                        <ul>
+                            <li>Kerja sama tim</li>
+                            <li>Kemandirian dan inisiatif belajar</li>
+                            <li>Adaptabilitas</li>
+                            <li>Tanggung jawab dan disiplin</li>
+                            <li>Ketelitian</li>
+                            <li>Pemecahan masalah</li>
+                            <li>Manajemen waktu</li>
+                        </ul>
+                    </div>
+                </section>
+
+                <section className="page-section hard-page">
+                    <div className="hard-copy">
+                        <h2 className="page-title">Hard Skill</h2>
+                        <div className="hard-groups">
+                            <article>
+                                <b>01.</b>
+                                <div>
+                                    <span>Pemrograman dan framework</span>
+                                    <ul>
+                                        <li>Laravel dan PHP (backend web)</li>
+                                        <li>
+                                            JavaScript, HTML, CSS (frontend)
+                                        </li>
+                                        <li>Flutter (aplikasi mobile)</li>
+                                    </ul>
+                                </div>
+                            </article>
+                            <article>
+                                <b>02.</b>
+                                <div>
+                                    <span>Data dan integrasi</span>
+                                    <ul>
+                                        <li>
+                                            MySQL (pengolahan dan perancangan
+                                            database)
+                                        </li>
+                                        <li>
+                                            REST API (integrasi antar sistem)
+                                        </li>
+                                    </ul>
+                                </div>
+                            </article>
+                            <article>
+                                <b>03.</b>
+                                <div>
+                                    <span>Tools dan alur kerja</span>
+                                    <ul>
+                                        <li>
+                                            Git dan GitHub (version control dan
+                                            kolaborasi)
+                                        </li>
+                                        <li>Debugging dan bug fixing</li>
+                                        <li>
+                                            Software testing (pengujian bersama
+                                            tim)
+                                        </li>
+                                        <li>
+                                            Microsoft Excel, khususnya Pivot
+                                            Table (analisis dan rangkuman data)
+                                        </li>
+                                    </ul>
+                                </div>
+                            </article>
+                        </div>
+                    </div>
+                    <div className="hard-photos">
+                        <img
+                            className="laravel-photo"
+                            src={image("hard-laravel")}
+                            alt="Laravel dan Flutter"
+                            loading="lazy"
+                        />
+                        <img
+                            src={image("hard-api")}
+                            alt="Diagram REST API"
+                            loading="lazy"
+                        />
+                        <img
+                            src={image("hard-github")}
+                            alt="Infografik alur kerja GitHub"
+                            loading="lazy"
+                        />
+                    </div>
+                </section>
+
+                <section className="page-section favorite-page" id="projects">
+                    <h2 className="page-title">My Favorite Portfolio</h2>
+                    <div className="favorite-projects">
+                        <article>
+                            <div className="monitor-images">
+                                <img
+                                    src={image("server-web")}
+                                    alt="Dashboard web Server Monitoring"
+                                    loading="lazy"
+                                />
+                                <img
+                                    src={image("server-app")}
+                                    alt="Aplikasi mobile Server Monitoring"
+                                    loading="lazy"
+                                />
+                            </div>
+                            <h3>SERVER MONITORING</h3>
+                            <p>
+                                Project tugas akhir untuk memantau dan
+                                mengendalikan server melalui sistem IoT yang
+                                terhubung ke web dashboard dan aplikasi mobile.
+                            </p>
+                            <ul>
+                                <li>IoT</li>
+                                <li>Web Dashboard</li>
+                                <li>Mobile App</li>
+                                <li>Server Control</li>
+                            </ul>
+                        </article>
+                        <article>
                             <img
-                                src="/images/DSC08576.webp"
-                                alt="Foto Muhammad Abi Dafa Afandi"
-                                decoding="async"
+                                src={image("hcdev")}
+                                alt="Logo Human Capital Development Petrokimia Gresik"
+                                loading="lazy"
                             />
-                        </div>
-                        <div className="hero-note">
-                            <span className="note-line" />
+                            <h3>HCDEV PETROKIMIA (Magang)</h3>
                             <p>
-                                Berbasis di
-                                <br />
-                                <strong>Surabaya, Indonesia</strong>
+                                Project waktu magang untuk
+                                pengembangan,perbaikan dll untuk web dan
+                                aplikasi HCDEV PETROKIMIA
                             </p>
-                        </div>
-                        <div className="hero-stamp">
-                            <span>03</span>
-                            <p>
-                                top 3<br />
-                                projects
-                            </p>
-                        </div>
+                        </article>
                     </div>
                 </section>
-                <section
-                    className="signal-strip section-shell reveal"
-                    aria-label="Ringkasan profil"
-                >
-                    <div>
-                        <span className="label">01 / Fokus</span>
-                        <strong>Web · Mobile · Backend</strong>
-                    </div>
-                    <div>
-                        <span className="label">02 / Pendidikan</span>
-                        <strong>D3 Teknik Informatika — PENS</strong>
-                    </div>
-                    <div>
-                        <span className="label">03 / Pendekatan</span>
-                        <strong>Rapi dari tampilan hingga logika</strong>
-                    </div>
-                </section>
-                <div
-                    className="marquee"
-                    aria-label="Dafa Afandi, web, mobile, backend developer"
-                >
-                    <div className="marquee-track">
-                        <span>DESIGN WITH INTENT</span>
-                        <b>✳</b>
-                        <span>BUILD WITH CURIOSITY</span>
-                        <b>✳</b>
-                        <span>SHIP WITH CARE</span>
-                        <b>✳</b>
-                        <span>DESIGN WITH INTENT</span>
-                        <b>✳</b>
-                    </div>
-                </div>
-                <WorkSection />
-                <section
-                    className="statement-section section-shell reveal"
-                    id="about"
-                >
-                    <div className="section-heading">
-                        <span className="section-number">02</span>
-                        <div>
-                            <p className="eyebrow">How I think</p>
-                            <h2>
-                                Teknologi adalah alat.
-                                <br />
-                                <em>Rasa ingin tahu adalah mesin.</em>
-                            </h2>
-                        </div>
-                    </div>
-                    <div className="statement-grid">
+
+                <section className="page-section contact-page" id="contact">
+                    <img
+                        className="contact-photo"
+                        src={image("contact")}
+                        alt="Dafa mengenakan setelan jas"
+                        loading="lazy"
+                    />
+                    <div className="contact-copy">
+                        <h2 className="page-title">My Contact</h2>
+                        <a href="tel:+6285646144358">
+                            <span>☎</span> +6285646144358
+                        </a>
+                        <a href="https://abidafaaa.vercel.app/">
+                            <span>◎</span> https://abidafaaa.vercel.app/
+                        </a>
+                        <a href="mailto:Dafaafandi946@gmail.com">
+                            <span>✉</span> Dafaafandi946@gmail.com
+                        </a>
                         <p>
-                            Saya menikmati proses memahami bagaimana sesuatu
-                            bekerja di balik layar, lalu menyusunnya kembali
-                            menjadi sistem yang lebih mudah dipakai. Bagi saya,
-                            interface yang baik dan logika yang terstruktur
-                            selalu berjalan beriringan.
-                        </p>
-                        <p>
-                            Saya terbiasa memulai dari nol, membaca dokumentasi,
-                            memecah masalah, dan menyelesaikan detail kecil yang
-                            membuat sebuah produk terasa utuh dan dapat
-                            diandalkan.
+                            <span>●</span> Lamongan
                         </p>
                     </div>
-                    <div className="statement-signature">
-                        <span>DA / 2026</span>
-                        <strong>
-                            Keep making
-                            <br />
-                            things clearer.
-                        </strong>
-                    </div>
                 </section>
-                <section
-                    className="stack-section section-shell reveal"
-                    id="stack"
-                >
-                    <div className="section-heading">
-                        <span className="section-number">03</span>
-                        <div>
-                            <p className="eyebrow">Tools I use</p>
-                            <h2>
-                                Stack yang sedang
-                                <br />
-                                <em>saya kembangkan.</em>
-                            </h2>
-                        </div>
-                    </div>
-                    <div className="stack-list">
-                        {[
-                            "HTML / CSS",
-                            "JavaScript",
-                            "PHP",
-                            "MySQL",
-                            "Flutter / Dart",
-                            "REST API",
-                            "Git",
-                            "Laravel",
-                        ].map((item, index) => (
-                            <span key={item}>
-                                <b>{String(index + 1).padStart(2, "0")}</b>
-                                <strong>{item}</strong>
-                            </span>
-                        ))}
-                    </div>
-                </section>
-                <section
-                    className="activity-section section-shell reveal"
-                    aria-labelledby="activity-title"
-                >
-                    <div className="section-heading">
-                        <span className="section-number">04</span>
-                        <div>
-                            <p className="eyebrow">Currently building</p>
-                            <h2 id="activity-title">
-                                Selalu ada hal baru
-                                <br />
-                                <em>untuk dipelajari.</em>
-                            </h2>
-                        </div>
-                    </div>
-                    <div className="activity-list">
-                        <div>
-                            <span className="activity-dot" />
-                            <p>
-                                <strong>Laravel development</strong>
-                                <small>
-                                    Membangun aplikasi backend dengan struktur
-                                    yang terorganisir dan mudah dirawat.
-                                </small>
-                            </p>
-                        </div>
-                        <div>
-                            <span className="activity-dot" />
-                            <p>
-                                <strong>Project documentation</strong>
-                                <small>
-                                    Merapikan full code project agar proses dan
-                                    hasilnya mudah dipresentasikan.
-                                </small>
-                            </p>
-                        </div>
-                        <div>
-                            <span className="activity-dot" />
-                            <p>
-                                <strong>Terbuka untuk kolaborasi</strong>
-                                <small>
-                                    Siap berdiskusi tentang project web, mobile,
-                                    maupun tugas teknis.
-                                </small>
-                            </p>
-                        </div>
-                    </div>
-                </section>
-                <section
-                    className="contact-section section-shell reveal"
-                    id="contact"
-                >
-                    <p className="eyebrow">Have a project in mind?</p>
-                    <h2>
-                        Mari membuat sesuatu
-                        <br />
-                        <em>yang berarti.</em>
-                    </h2>
-                    <p className="contact-copy">
-                        Terbuka untuk diskusi proyek, kolaborasi, magang, atau
-                        sekadar bertukar pikiran tentang pengembangan aplikasi.
-                    </p>
-                    <a
-                        className="contact-email"
-                        href="mailto:Dafaafandi946@gmail.com"
-                    >
-                        Dafaafandi946@gmail.com <span>↗</span>
-                    </a>
-                    <a className="contact-cv-link" href={cvUrl} download>
-                        Download CV <span>↓</span>
-                    </a>
+
+                <section className="page-section thanks-page">
+                    <h2 className="page-title">Thank You</h2>
+                    <img
+                        src={image("thanks")}
+                        alt="Foto formal Muhammad Abi Dafa Afandi"
+                        loading="lazy"
+                    />
                 </section>
             </main>
-            <footer className="site-footer section-shell">
-                <span>© 2026 Dafa Afandi</span>
-                <span>Made with curiosity in Surabaya</span>
-                <div>
-                    <a
-                        href="https://github.com/Dafaafandi"
-                        target="_blank"
-                        rel="noreferrer"
-                    >
-                        GitHub ↗
-                    </a>
-                    <a
-                        href="https://www.linkedin.com/in/muhammad-abi-dafa-afandi-2106262a4/"
-                        target="_blank"
-                        rel="noreferrer"
-                    >
-                        LinkedIn ↗
-                    </a>
-                </div>
-            </footer>
-            <Analytics />
-            <SpeedInsights />
         </>
     );
 }
+
+export default App;

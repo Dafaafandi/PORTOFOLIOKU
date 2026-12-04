@@ -8,7 +8,7 @@ export const projects = [
         image: "/images/image.png",
         categories: ["website"],
         stack: ["HTML", "CSS", "JavaScript"],
-        status: "Full code tersedia · Demo tidak tersedia",
+        status: "Kode sumber tersedia · Demo belum tersedia",
     },
     {
         number: "02",
@@ -19,7 +19,7 @@ export const projects = [
         image: "/images/Senior Living.png",
         categories: ["mobile", "backend"],
         stack: ["Laravel", "Flutter", "Dart"],
-        status: "Full code tersedia · Demo tidak tersedia",
+        status: "Kode sumber tersedia · Demo belum tersedia",
     },
     {
         number: "03",
@@ -31,7 +31,7 @@ export const projects = [
         secondaryImage: "/images/Server Montioring APP.png",
         categories: ["mobile", "backend"],
         stack: ["IoT", "Web Dashboard", "Mobile App", "Server Control"],
-        status: "Full code tersedia · Demo tidak tersedia",
+        status: "Kode sumber tersedia · Demo belum tersedia",
     },
 ];
 
