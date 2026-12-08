@@ -16,16 +16,18 @@ function showPhoto(index) {
 
 <template>
     <div class="photo-slider" data-photo-slider>
-        <img
-            v-for="(image, index) in images"
-            :key="image"
-            class="photo-slide"
-            :class="{ 'is-active': index === current }"
-            :src="image"
-            :alt="`${altPrefix} ${index + 1}`"
-            loading="lazy"
-            decoding="async"
-        />
+        <div class="photo-stage">
+            <img
+                v-for="(image, index) in images"
+                :key="image"
+                class="photo-slide"
+                :class="{ 'is-active': index === current }"
+                :src="image"
+                :alt="`${altPrefix} ${index + 1}`"
+                loading="lazy"
+                decoding="async"
+            />
+        </div>
         <div v-if="hasControls" class="photo-controls">
             <button
                 type="button"

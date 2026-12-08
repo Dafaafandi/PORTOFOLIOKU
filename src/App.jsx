@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState } from "react";
-import { projects } from "./data/projects";
+import { projects, projectCategories } from "./data/projects";
+import { translations } from "./data/translations";
+import VuePhotoSlider from "./components/VuePhotoSlider";
 import "./styles/portfolio.css";
 
 const jpegImages = new Set([
@@ -17,25 +19,6 @@ const jpegImages = new Set([
 const image = (name) =>
     `/images/portfolio-${name}.${jpegImages.has(name) ? "jpg" : "png"}`;
 
-const NAV_LINKS = [
-    ["top", "Home"],
-    ["about", "About Me"],
-    ["education", "Photo"],
-    ["projects", "Projects"],
-    ["contact", "Contact"],
-];
-
-const RAIL_SECTIONS = [
-    ["top", "Home"],
-    ["about", "About Me"],
-    ["education", "Education"],
-    ["soft-skills", "Soft Skill"],
-    ["hard-skills", "Hard Skill"],
-    ["projects", "Projects"],
-    ["contact", "Contact"],
-    ["thanks", "Thank You"],
-];
-
 const MARQUEE_ITEMS = [
     "Laravel & PHP",
     "JavaScript",
@@ -48,51 +31,19 @@ const MARQUEE_ITEMS = [
     "Fullstack Development",
 ];
 
-const COMPETENCIES = [
-    "Web Developer",
-    "Fullstack Developer",
-    "Mobile Developer",
-    "Software Developer",
-];
-
-const SOFT_SKILLS = [
-    "Kerja sama tim",
-    "Kemandirian dan inisiatif belajar",
-    "Adaptabilitas",
-    "Tanggung jawab dan disiplin",
-    "Ketelitian",
-    "Pemecahan masalah",
-    "Manajemen waktu",
-];
-
-const HARD_SKILL_GROUPS = [
-    {
-        number: "01.",
-        title: "Pemrograman dan framework",
-        items: [
-            "Laravel dan PHP (backend web)",
-            "JavaScript, HTML, CSS (frontend)",
-            "Flutter (aplikasi mobile)",
-        ],
-    },
-    {
-        number: "02.",
-        title: "Data dan integrasi",
-        items: [
-            "MySQL (pengolahan dan perancangan database)",
-            "REST API (integrasi antar sistem)",
-        ],
-    },
-    {
-        number: "03.",
-        title: "Tools dan alur kerja",
-        items: [
-            "Git dan GitHub (version control dan kolaborasi)",
-            "Debugging dan bug fixing",
-            "Software testing (pengujian bersama tim)",
-            "Microsoft Excel, khususnya Pivot Table (analisis dan rangkuman data)",
-        ],
-    },
+const COVER_PARTICLES = [
+    { x: "8%", y: "18%", size: 3, delay: "0s", dur: "11s", dx: "18px", dy: "-26px", op: 0.45 },
+    { x: "18%", y: "72%", size: 2, delay: "-2s", dur: "14s", dx: "-14px", dy: "-32px", op: 0.35 },
+    { x: "29%", y: "34%", size: 4, delay: "-4s", dur: "13s", dx: "22px", dy: "18px", op: 0.3 },
+    { x: "44%", y: "14%", size: 2, delay: "-1s", dur: "10s", dx: "-18px", dy: "24px", op: 0.48 },
+    { x: "54%", y: "80%", size: 3, delay: "-5s", dur: "15s", dx: "16px", dy: "-28px", op: 0.36 },
+    { x: "63%", y: "24%", size: 3, delay: "-3s", dur: "12s", dx: "-20px", dy: "20px", op: 0.42 },
+    { x: "72%", y: "62%", size: 2, delay: "-6s", dur: "11s", dx: "14px", dy: "-22px", op: 0.4 },
+    { x: "81%", y: "19%", size: 4, delay: "-2.5s", dur: "16s", dx: "-16px", dy: "26px", op: 0.28 },
+    { x: "88%", y: "48%", size: 2, delay: "-7s", dur: "13s", dx: "-22px", dy: "-18px", op: 0.45 },
+    { x: "92%", y: "84%", size: 3, delay: "-3.5s", dur: "14s", dx: "-15px", dy: "-30px", op: 0.38 },
+    { x: "37%", y: "88%", size: 2, delay: "-8s", dur: "12s", dx: "20px", dy: "-20px", op: 0.34 },
+    { x: "59%", y: "44%", size: 2, delay: "-4.5s", dur: "10s", dx: "12px", dy: "16px", op: 0.32 },
 ];
 
 function BrandMark() {
@@ -127,6 +78,14 @@ function IconPhone() {
     );
 }
 
+function IconWhatsApp() {
+    return (
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z" />
+        </svg>
+    );
+}
+
 function IconGlobe() {
     return (
         <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -151,6 +110,26 @@ function IconPin() {
         <svg viewBox="0 0 24 24" aria-hidden="true">
             <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z" />
             <circle cx="12" cy="10" r="3" />
+        </svg>
+    );
+}
+
+function IconExternal() {
+    return (
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" />
+            <path d="M15 3h6v6" />
+            <path d="M10 14 21 3" />
+        </svg>
+    );
+}
+
+function IconInfo() {
+    return (
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="12" cy="12" r="10" />
+            <path d="M12 16v-4" />
+            <path d="M12 8h.01" />
         </svg>
     );
 }
@@ -229,18 +208,99 @@ function IconCheck() {
     );
 }
 
-function AnimatedIpk({ value = 3.47 }) {
+function getSkillToken(label) {
+    const lower = label.toLowerCase();
+    if (lower.includes("laravel")) return "LV";
+    if (lower.includes("javascript")) return "JS";
+    if (lower.includes("flutter")) return "FL";
+    if (lower.includes("mysql")) return "DB";
+    if (lower.includes("rest api")) return "API";
+    if (lower.includes("git")) return "GIT";
+    if (lower.includes("debug")) return "DBG";
+    if (lower.includes("testing")) return "QA";
+    if (lower.includes("excel")) return "XLS";
+    return "DEV";
+}
+
+function CoverParticles() {
+    return (
+        <div className="cover-particles" aria-hidden="true">
+            {COVER_PARTICLES.map((p, index) => (
+                <span
+                    key={index}
+                    className="cover-particle"
+                    style={{
+                        left: p.x,
+                        top: p.y,
+                        width: `${p.size}px`,
+                        height: `${p.size}px`,
+                        "--p-delay": p.delay,
+                        "--p-dur": p.dur,
+                        "--p-dx": p.dx,
+                        "--p-dy": p.dy,
+                        "--p-op": p.op,
+                    }}
+                />
+            ))}
+        </div>
+    );
+}
+
+function RoleRotator({ roles }) {
+    const [index, setIndex] = useState(0);
+
+    useEffect(() => {
+        const timer = window.setInterval(() => {
+            setIndex((prev) => (prev + 1) % roles.length);
+        }, 3200);
+        return () => window.clearInterval(timer);
+    }, [roles.length]);
+
+    const currentRole = roles[index % roles.length];
+
+    return (
+        <p className="cover-eyebrow" aria-live="polite">
+            <span key={`${index}-${currentRole}`} className="role-rotator-word">
+                {currentRole}
+            </span>
+        </p>
+    );
+}
+
+function LangToggle({ lang, onChange, className = "" }) {
+    return (
+        <div
+            className={`lang-toggle ${className}`.trim()}
+            role="group"
+            aria-label="Language switch"
+        >
+            <button
+                type="button"
+                className={lang === "id" ? "is-active" : ""}
+                aria-pressed={lang === "id"}
+                onClick={() => onChange("id")}
+            >
+                ID
+            </button>
+            <button
+                type="button"
+                className={lang === "en" ? "is-active" : ""}
+                aria-pressed={lang === "en"}
+                onClick={() => onChange("en")}
+            >
+                EN
+            </button>
+        </div>
+    );
+}
+
+function AnimatedIpk({ value = 3.47, lang = "id" }) {
     const ref = useRef(null);
-    const [display, setDisplay] = useState("3,47");
+    const [numeric, setNumeric] = useState(value);
 
     useEffect(() => {
         const el = ref.current;
         if (!el) return undefined;
-
-        const reduceMotion = window.matchMedia(
-            "(prefers-reduced-motion: reduce)",
-        ).matches;
-        if (reduceMotion) return undefined;
 
         let started = false;
         let rafId = 0;
@@ -253,8 +313,7 @@ function AnimatedIpk({ value = 3.47 }) {
             const tick = (now) => {
                 const progress = Math.min(1, (now - start) / duration);
                 const eased = 1 - Math.pow(1 - progress, 3);
-                const current = (value * eased).toFixed(2).replace(".", ",");
-                setDisplay(current);
+                setNumeric(value * eased);
                 if (progress < 1) {
                     rafId = window.requestAnimationFrame(tick);
                 }
@@ -279,9 +338,14 @@ function AnimatedIpk({ value = 3.47 }) {
         };
     }, [value]);
 
+    const formatted =
+        lang === "en"
+            ? numeric.toFixed(2)
+            : numeric.toFixed(2).replace(".", ",");
+
     return (
         <span ref={ref} className="ipk-badge">
-            IPK {display}
+            {lang === "en" ? "GPA" : "IPK"} {formatted}
         </span>
     );
 }
@@ -297,7 +361,7 @@ function ZoomableImage({
         <button
             type="button"
             className={`image-zoom-card ${className}`.trim()}
-            onClick={() => onZoom({ src, alt })}
+            onClick={() => onZoom({ images: [src], alt, index: 0 })}
             aria-label={`Perbesar gambar: ${alt}`}
         >
             <img src={src} alt={alt} loading={loading} decoding="async" />
@@ -309,16 +373,34 @@ function ZoomableImage({
 }
 
 function Lightbox({ item, onClose }) {
+    const images = item?.images?.length ? item.images : item?.src ? [item.src] : [];
+    const total = images.length;
+    const [activeIndex, setActiveIndex] = useState(0);
+
+    useEffect(() => {
+        if (item) {
+            setActiveIndex(item.index || 0);
+        }
+    }, [item]);
+
     useEffect(() => {
         if (!item) return undefined;
         const onKeyDown = (event) => {
             if (event.key === "Escape") onClose();
+            if (total > 1 && event.key === "ArrowLeft") {
+                setActiveIndex((prev) => (prev - 1 + total) % total);
+            }
+            if (total > 1 && event.key === "ArrowRight") {
+                setActiveIndex((prev) => (prev + 1) % total);
+            }
         };
         window.addEventListener("keydown", onKeyDown);
         return () => window.removeEventListener("keydown", onKeyDown);
-    }, [item, onClose]);
+    }, [item, total, onClose]);
 
-    if (!item) return null;
+    if (!item || !total) return null;
+
+    const currentSrc = images[activeIndex % total];
 
     return (
         <div
@@ -340,14 +422,171 @@ function Lightbox({ item, onClose }) {
                 >
                     <IconClose />
                 </button>
-                <img src={item.src} alt={item.alt} />
-                <p className="lightbox-caption">{item.alt}</p>
+                <img src={currentSrc} alt={`${item.alt}${total > 1 ? ` (${activeIndex + 1}/${total})` : ""}`} />
+                <div className="lightbox-footer">
+                    <p className="lightbox-caption">{item.alt}</p>
+                    {total > 1 && (
+                        <div className="lightbox-pager">
+                            <button
+                                type="button"
+                                aria-label="Gambar sebelumnya"
+                                onClick={() => setActiveIndex((prev) => (prev - 1 + total) % total)}
+                            >
+                                <IconArrowLeft />
+                            </button>
+                            <span>
+                                {String(activeIndex + 1).padStart(2, "0")} /{" "}
+                                {String(total).padStart(2, "0")}
+                            </span>
+                            <button
+                                type="button"
+                                aria-label="Gambar berikutnya"
+                                onClick={() => setActiveIndex((prev) => (prev + 1) % total)}
+                            >
+                                <IconArrowRight />
+                            </button>
+                        </div>
+                    )}
+                </div>
             </div>
         </div>
     );
 }
 
-function Header({ activeNavSection, scrolled, onNavigate }) {
+function ProjectDetailModal({ project, lang, copy, onClose, onZoom }) {
+    useEffect(() => {
+        if (!project) return undefined;
+        const onKeyDown = (event) => {
+            if (event.key === "Escape") onClose();
+        };
+        window.addEventListener("keydown", onKeyDown);
+        return () => window.removeEventListener("keydown", onKeyDown);
+    }, [project, onClose]);
+
+    if (!project) return null;
+
+    const category = project.category[lang];
+    const role = project.role[lang];
+    const description = project.description[lang];
+    const highlights = project.highlights[lang] || [];
+    const sliderImages = project.images?.length ? project.images : [project.image];
+
+    return (
+        <div
+            className="project-modal-backdrop"
+            role="dialog"
+            aria-modal="true"
+            aria-label={project.title}
+            onClick={onClose}
+        >
+            <div
+                className="project-modal-sheet"
+                onClick={(event) => event.stopPropagation()}
+            >
+                <div className="project-modal-topbar">
+                    <div className="spotlight-meta">
+                        <span className="spotlight-num">{project.number}</span>
+                        <span className="spotlight-cat">{category}</span>
+                    </div>
+                    <button
+                        type="button"
+                        className="project-modal-close"
+                        onClick={onClose}
+                        aria-label="Tutup detail proyek"
+                    >
+                        <IconClose />
+                    </button>
+                </div>
+
+                <div className="project-modal-grid">
+                    <div className="project-modal-media">
+                        <VuePhotoSlider
+                            images={sliderImages}
+                            altPrefix={project.title}
+                        />
+                    </div>
+
+                    <div className="project-modal-body">
+                        <h3>{project.title}</h3>
+                        <p className="project-modal-desc">{description}</p>
+
+                        <div className="project-modal-facts">
+                            <div>
+                                <span>{copy.modalRole}</span>
+                                <strong>{role}</strong>
+                            </div>
+                            <div>
+                                <span>{copy.modalPeriod}</span>
+                                <strong>{project.period}</strong>
+                            </div>
+                        </div>
+
+                        <div className="project-modal-highlights">
+                            <h4>{copy.modalHighlights}</h4>
+                            <ul>
+                                {highlights.map((point, idx) => (
+                                    <li key={idx}>
+                                        <IconCheck />
+                                        <span>{point}</span>
+                                    </li>
+                                ))}
+                            </ul>
+                        </div>
+
+                        <ul className="tech-tags">
+                            {project.stack.map((tag) => (
+                                <li key={tag}>{tag}</li>
+                            ))}
+                        </ul>
+
+                        <div className="project-modal-actions">
+                            {project.liveUrl && (
+                                <a
+                                    className="resume-button"
+                                    href={project.liveUrl}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                >
+                                    <IconExternal />
+                                    <span>{copy.modalVisit}</span>
+                                </a>
+                            )}
+                            <button
+                                type="button"
+                                className="modal-zoom-trigger"
+                                onClick={() =>
+                                    onZoom({
+                                        images: sliderImages,
+                                        alt: project.alt,
+                                        index: 0,
+                                    })
+                                }
+                            >
+                                <IconExpand />
+                                <span>{copy.zoomBtn}</span>
+                            </button>
+                        </div>
+
+                        {!project.liveUrl && (
+                            <span className="project-modal-status">
+                                {copy.modalStatus}
+                            </span>
+                        )}
+                    </div>
+                </div>
+            </div>
+        </div>
+    );
+}
+
+function Header({
+    navLinks,
+    activeNavSection,
+    scrolled,
+    lang,
+    onLangChange,
+    onNavigate,
+}) {
     const [open, setOpen] = useState(false);
 
     useEffect(() => {
@@ -369,7 +608,7 @@ function Header({ activeNavSection, scrolled, onNavigate }) {
     const handleLinkClick = (event, id) => {
         event.preventDefault();
         setOpen(false);
-        onNavigate(id);
+        onNavigate(id, { useMiniCurtain: true });
     };
 
     return (
@@ -397,7 +636,7 @@ function Header({ activeNavSection, scrolled, onNavigate }) {
                 className={`site-nav${open ? " is-open" : ""}`}
                 aria-label="Navigasi utama"
             >
-                {NAV_LINKS.map(([id, label], index) => (
+                {navLinks.map(([id, label], index) => (
                     <a
                         key={id}
                         href={`#${id}`}
@@ -410,17 +649,20 @@ function Header({ activeNavSection, scrolled, onNavigate }) {
                 ))}
             </nav>
 
-            <button
-                className={`menu-toggle${open ? " is-open" : ""}`}
-                type="button"
-                aria-label={open ? "Tutup navigasi" : "Buka navigasi"}
-                aria-expanded={open}
-                onClick={() => setOpen((prev) => !prev)}
-            >
-                <span />
-                <span />
-                <span />
-            </button>
+            <div className="header-right">
+                <LangToggle lang={lang} onChange={onLangChange} />
+                <button
+                    className={`menu-toggle${open ? " is-open" : ""}`}
+                    type="button"
+                    aria-label={open ? "Tutup navigasi" : "Buka navigasi"}
+                    aria-expanded={open}
+                    onClick={() => setOpen((prev) => !prev)}
+                >
+                    <span />
+                    <span />
+                    <span />
+                </button>
+            </div>
 
             <span className="scroll-progress" aria-hidden="true" />
         </header>
@@ -443,10 +685,10 @@ function TransitionCurtain({ phase }) {
     );
 }
 
-function SectionRail({ activeSlide, onNavigate }) {
+function SectionRail({ sections, activeSlide, onNavigate }) {
     return (
         <aside className="section-rail" aria-label="Indikator bagian halaman">
-            {RAIL_SECTIONS.map(([id, label]) => (
+            {sections.map(([id, label]) => (
                 <a
                     key={id}
                     href={`#${id}`}
@@ -465,8 +707,13 @@ function SectionRail({ activeSlide, onNavigate }) {
     );
 }
 
-function ProjectCarousel({ onZoom }) {
-    const total = projects.length;
+function ProjectCarousel({ lang, copy, onZoom, onSelectProject }) {
+    const [activeCategory, setActiveCategory] = useState("all");
+    const filteredProjects =
+        activeCategory === "all"
+            ? projects
+            : projects.filter((p) => p.filterTags.includes(activeCategory));
+    const total = filteredProjects.length;
     const [activeIndex, setActiveIndex] = useState(2);
     const [dragRatio, setDragRatio] = useState(0);
     const [isDragging, setIsDragging] = useState(false);
@@ -487,11 +734,24 @@ function ProjectCarousel({ onZoom }) {
         return () => window.removeEventListener("resize", onResize);
     }, []);
 
+    const handleCategorySelect = (categoryId) => {
+        setActiveCategory(categoryId);
+        const nextList =
+            categoryId === "all"
+                ? projects
+                : projects.filter((p) => p.filterTags.includes(categoryId));
+        setActiveIndex(
+            categoryId === "all" ? Math.min(2, nextList.length - 1) : 0,
+        );
+    };
+
+    const safeIndex = total > 0 ? ((activeIndex % total) + total) % total : 0;
     const goTo = (index) => {
+        if (total <= 0) return;
         setActiveIndex(((index % total) + total) % total);
     };
 
-    const step = (delta) => goTo(activeIndex + delta);
+    const step = (delta) => goTo(safeIndex + delta);
 
     const onPointerDown = (event) => {
         if (event.button !== 0 && event.pointerType === "mouse") return;
@@ -538,13 +798,14 @@ function ProjectCarousel({ onZoom }) {
         setIsDragging(false);
         setDragRatio(0);
 
-        if (wasHorizontal) {
+        if (wasHorizontal && total > 1) {
             if (dx < -44) step(1);
             else if (dx > 44) step(-1);
         }
     };
 
     const onStageKeyDown = (event) => {
+        if (total <= 1) return;
         if (event.key === "ArrowLeft") {
             event.preventDefault();
             step(-1);
@@ -554,7 +815,7 @@ function ProjectCarousel({ onZoom }) {
         }
     };
 
-    const activeProject = projects[activeIndex];
+    const activeProject = filteredProjects[safeIndex];
 
     return (
         <div
@@ -563,187 +824,248 @@ function ProjectCarousel({ onZoom }) {
             onKeyDown={onStageKeyDown}
         >
             <div
-                className={`carousel-stage${isDragging ? " is-dragging" : ""}`}
-                tabIndex={0}
-                role="region"
-                aria-roledescription="carousel"
-                aria-label="Galeri Proyek Portofolio"
-                onPointerDown={onPointerDown}
-                onPointerMove={onPointerMove}
-                onPointerUp={finishDrag}
-                onPointerCancel={finishDrag}
-                onPointerLeave={finishDrag}
+                className="carousel-filters"
+                role="tablist"
+                aria-label="Filter proyek"
             >
-                {projects.map((project, index) => {
-                    let diff = (((index - activeIndex) % total) + total) % total;
-                    if (diff > total / 2) diff -= total;
+                {projectCategories.map((cat) => (
+                    <button
+                        key={cat.id}
+                        type="button"
+                        role="tab"
+                        aria-selected={activeCategory === cat.id}
+                        className={`filter-pill${activeCategory === cat.id ? " is-active" : ""}`}
+                        onClick={() => handleCategorySelect(cat.id)}
+                    >
+                        {cat.label[lang]}
+                    </button>
+                ))}
+            </div>
 
-                    const offset = diff + dragRatio;
-                    const abs = Math.abs(offset);
-                    const xPercent = isMobile ? offset * 82 : offset * 92;
-                    const zDepth = isMobile ? -abs * 95 : -abs * 145;
-                    const rotY = isMobile ? -offset * 17 : -offset * 21;
-                    const scale = Math.max(0.72, 1 - abs * 0.11);
-                    const opacity = abs > 2.35 ? 0 : Math.max(0.28, 1 - abs * 0.24);
-                    const zIndex = 20 - Math.round(abs * 4);
-                    const isCenter = diff === 0;
+            {total === 0 ? (
+                <p className="carousel-empty">{copy.emptyFilter}</p>
+            ) : (
+                <>
+                    <div
+                        className={`carousel-stage${isDragging ? " is-dragging" : ""}`}
+                        tabIndex={0}
+                        role="region"
+                        aria-roledescription="carousel"
+                        aria-label="Galeri Proyek Portofolio"
+                        onPointerDown={onPointerDown}
+                        onPointerMove={onPointerMove}
+                        onPointerUp={finishDrag}
+                        onPointerCancel={finishDrag}
+                        onPointerLeave={finishDrag}
+                    >
+                        {filteredProjects.map((project, index) => {
+                            let diff =
+                                (((index - safeIndex) % total) + total) % total;
+                            if (total > 2 && diff > total / 2) diff -= total;
+                            if (total === 2 && index !== safeIndex) diff = index > safeIndex ? 1 : -1;
 
-                    return (
-                        <article
-                            key={project.id}
-                            className={`carousel-card${isCenter ? " is-center" : ""}${project.isLightCard ? " is-light-surface" : ""}`}
-                            style={{
-                                zIndex,
-                                opacity,
-                                transform: `translate3d(-50%, -50%, 0) perspective(1400px) translateX(${xPercent}%) translateZ(${zDepth}px) rotateY(${rotY}deg) scale(${scale})`,
-                            }}
-                            onClick={() => {
-                                if (Math.abs(pointerRef.current.dx) > 8) return;
-                                if (!isCenter) {
-                                    goTo(index);
-                                } else {
-                                    onZoom({
-                                        src: project.image,
-                                        alt: project.alt,
-                                    });
-                                }
-                            }}
-                        >
-                            {project.isPortfolioCard ? (
-                                <div className="mini-portfolio-preview">
-                                    <img
-                                        src={project.image}
-                                        alt={project.alt}
-                                        loading="lazy"
-                                        draggable="false"
-                                    />
-                                    <div className="mini-portfolio-copy">
-                                        <span className="mini-badge">
-                                            LIVE PORTFOLIO
+                            const offset = diff + dragRatio;
+                            const abs = Math.abs(offset);
+                            const xPercent = isMobile
+                                ? offset * 82
+                                : offset * 92;
+                            const zDepth = isMobile ? -abs * 95 : -abs * 145;
+                            const rotY = isMobile ? -offset * 17 : -offset * 21;
+                            const scale = Math.max(0.72, 1 - abs * 0.11);
+                            const opacity =
+                                abs > 2.35
+                                    ? 0
+                                    : Math.max(0.28, 1 - abs * 0.24);
+                            const zIndex = 20 - Math.round(abs * 4);
+                            const isCenter = diff === 0;
+                            const projectCat = project.category[lang];
+                            const projectImages = project.images?.length
+                                ? project.images
+                                : [project.image];
+
+                            return (
+                                <article
+                                    key={project.id}
+                                    className={`carousel-card${isCenter ? " is-center" : ""}${project.isLightCard ? " is-light-surface" : ""}`}
+                                    style={{
+                                        zIndex,
+                                        opacity,
+                                        transform: `translate3d(-50%, -50%, 0) perspective(1400px) translateX(${xPercent}%) translateZ(${zDepth}px) rotateY(${rotY}deg) scale(${scale})`,
+                                    }}
+                                    onClick={() => {
+                                        if (Math.abs(pointerRef.current.dx) > 8)
+                                            return;
+                                        if (!isCenter) {
+                                            goTo(index);
+                                        } else {
+                                            onSelectProject(project);
+                                        }
+                                    }}
+                                >
+                                    {project.isPortfolioCard ? (
+                                        <div className="mini-portfolio-preview">
+                                            <img
+                                                src={project.image}
+                                                alt={project.alt}
+                                                loading="lazy"
+                                                draggable="false"
+                                            />
+                                            <div className="mini-portfolio-copy">
+                                                <span className="mini-badge">
+                                                    LIVE PORTFOLIO
+                                                </span>
+                                                <strong>My Portfolio</strong>
+                                                <small>
+                                                    Muhammad Abi Dafa Afandi ·
+                                                    Fullstack Developer
+                                                </small>
+                                            </div>
+                                        </div>
+                                    ) : project.secondaryImage ? (
+                                        <div className="carousel-dual-shots">
+                                            <img
+                                                src={project.image}
+                                                alt={project.alt}
+                                                loading="lazy"
+                                                draggable="false"
+                                            />
+                                            <img
+                                                src={project.secondaryImage}
+                                                alt={`${project.title} Mobile App`}
+                                                loading="lazy"
+                                                draggable="false"
+                                            />
+                                        </div>
+                                    ) : (
+                                        <img
+                                            className="carousel-single-shot"
+                                            src={project.image}
+                                            alt={project.alt}
+                                            loading="lazy"
+                                            draggable="false"
+                                        />
+                                    )}
+
+                                    <div className="carousel-card-overlay">
+                                        <span className="carousel-card-cat">
+                                            {projectCat}
                                         </span>
-                                        <strong>My Portfolio</strong>
-                                        <small>
-                                            Muhammad Abi Dafa Afandi ·
-                                            Fullstack Developer
-                                        </small>
+                                        <h3>{project.title}</h3>
                                     </div>
-                                </div>
-                            ) : project.secondaryImage ? (
-                                <div className="carousel-dual-shots">
-                                    <img
-                                        src={project.image}
-                                        alt={project.alt}
-                                        loading="lazy"
-                                        draggable="false"
-                                    />
-                                    <img
-                                        src={project.secondaryImage}
-                                        alt={`${project.title} Mobile App`}
-                                        loading="lazy"
-                                        draggable="false"
-                                    />
-                                </div>
-                            ) : (
-                                <img
-                                    className="carousel-single-shot"
-                                    src={project.image}
-                                    alt={project.alt}
-                                    loading="lazy"
-                                    draggable="false"
-                                />
-                            )}
 
-                            <div className="carousel-card-overlay">
-                                <span className="carousel-card-cat">
-                                    {project.category}
-                                </span>
-                                <h3>{project.title}</h3>
+                                    {isCenter && (
+                                        <button
+                                            type="button"
+                                            className="zoom-badge zoom-badge-btn"
+                                            aria-label={`${copy.zoomBtn}: ${project.title}`}
+                                            onClick={(e) => {
+                                                e.stopPropagation();
+                                                onZoom({
+                                                    images: projectImages,
+                                                    alt: project.alt,
+                                                    index: 0,
+                                                });
+                                            }}
+                                        >
+                                            <IconExpand />
+                                        </button>
+                                    )}
+                                </article>
+                            );
+                        })}
+                    </div>
+
+                    {total > 1 && (
+                        <div className="carousel-controls">
+                            <button
+                                type="button"
+                                className="carousel-nav-btn"
+                                onClick={() => step(-1)}
+                                aria-label="Proyek sebelumnya"
+                            >
+                                <IconArrowLeft />
+                            </button>
+
+                            <div
+                                className="carousel-dots"
+                                role="tablist"
+                                aria-label="Pilih proyek"
+                            >
+                                {filteredProjects.map((project, index) => (
+                                    <button
+                                        key={project.id}
+                                        type="button"
+                                        role="tab"
+                                        aria-selected={safeIndex === index}
+                                        aria-label={`Tampilkan ${project.title}`}
+                                        className={`carousel-dot${safeIndex === index ? " is-active" : ""}`}
+                                        onClick={() => goTo(index)}
+                                    />
+                                ))}
                             </div>
 
-                            {isCenter && (
-                                <span
-                                    className="zoom-badge"
-                                    aria-hidden="true"
+                            <button
+                                type="button"
+                                className="carousel-nav-btn"
+                                onClick={() => step(1)}
+                                aria-label="Proyek berikutnya"
+                            >
+                                <IconArrowRight />
+                            </button>
+                        </div>
+                    )}
+
+                    <div
+                        key={activeProject.id}
+                        className="carousel-spotlight-info"
+                    >
+                        <div className="spotlight-meta">
+                            <span className="spotlight-num">
+                                {String(safeIndex + 1).padStart(2, "0")} /{" "}
+                                {String(total).padStart(2, "0")}
+                            </span>
+                            <span className="spotlight-cat">
+                                {activeProject.category[lang]}
+                            </span>
+                        </div>
+                        <h3>{activeProject.title}</h3>
+                        <p>{activeProject.description[lang]}</p>
+                        <div className="spotlight-footer">
+                            <ul className="tech-tags">
+                                {activeProject.stack.map((tag) => (
+                                    <li key={tag}>{tag}</li>
+                                ))}
+                            </ul>
+                            <div className="spotlight-actions">
+                                <button
+                                    type="button"
+                                    className="preview-btn preview-btn-primary"
+                                    onClick={() => onSelectProject(activeProject)}
+                                >
+                                    <IconInfo />
+                                    <span>{copy.detailBtn}</span>
+                                </button>
+                                <button
+                                    type="button"
+                                    className="preview-btn"
+                                    onClick={() =>
+                                        onZoom({
+                                            images: activeProject.images?.length
+                                                ? activeProject.images
+                                                : [activeProject.image],
+                                            alt: activeProject.alt,
+                                            index: 0,
+                                        })
+                                    }
                                 >
                                     <IconExpand />
-                                </span>
-                            )}
-                        </article>
-                    );
-                })}
-            </div>
-
-            <div className="carousel-controls">
-                <button
-                    type="button"
-                    className="carousel-nav-btn"
-                    onClick={() => step(-1)}
-                    aria-label="Proyek sebelumnya"
-                >
-                    <IconArrowLeft />
-                </button>
-
-                <div
-                    className="carousel-dots"
-                    role="tablist"
-                    aria-label="Pilih proyek"
-                >
-                    {projects.map((project, index) => (
-                        <button
-                            key={project.id}
-                            type="button"
-                            role="tab"
-                            aria-selected={activeIndex === index}
-                            aria-label={`Tampilkan ${project.title}`}
-                            className={`carousel-dot${activeIndex === index ? " is-active" : ""}`}
-                            onClick={() => goTo(index)}
-                        />
-                    ))}
-                </div>
-
-                <button
-                    type="button"
-                    className="carousel-nav-btn"
-                    onClick={() => step(1)}
-                    aria-label="Proyek berikutnya"
-                >
-                    <IconArrowRight />
-                </button>
-            </div>
-
-            <div key={activeProject.id} className="carousel-spotlight-info">
-                <div className="spotlight-meta">
-                    <span className="spotlight-num">
-                        {activeProject.number} /{" "}
-                        {String(total).padStart(2, "0")}
-                    </span>
-                    <span className="spotlight-cat">
-                        {activeProject.category}
-                    </span>
-                </div>
-                <h3>{activeProject.title}</h3>
-                <p>{activeProject.description}</p>
-                <div className="spotlight-footer">
-                    <ul className="tech-tags">
-                        {activeProject.stack.map((tag) => (
-                            <li key={tag}>{tag}</li>
-                        ))}
-                    </ul>
-                    <button
-                        type="button"
-                        className="preview-btn"
-                        onClick={() =>
-                            onZoom({
-                                src: activeProject.image,
-                                alt: activeProject.alt,
-                            })
-                        }
-                    >
-                        <IconExpand />
-                        <span>Perbesar Preview</span>
-                    </button>
-                </div>
-            </div>
+                                    <span>{copy.zoomBtn}</span>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </>
+            )}
         </div>
     );
 }
@@ -759,18 +1081,21 @@ function revealVisibleNodes() {
     });
 }
 
-function attachInteractiveSpotlights(reduceMotion) {
+function attachInteractiveSpotlights() {
     const canHover = window.matchMedia(
         "(hover: hover) and (pointer: fine)",
     ).matches;
-    if (!canHover || reduceMotion) return () => {};
+    if (!canHover) return () => {};
 
     const targets = Array.from(
-        document.querySelectorAll("[data-spotlight], [data-tilt]"),
+        document.querySelectorAll(
+            "[data-spotlight], [data-tilt], [data-magnetic]",
+        ),
     );
 
     const handlers = targets.map((el) => {
         const hasTilt = el.hasAttribute("data-tilt");
+        const hasMagnetic = el.hasAttribute("data-magnetic");
         const onMove = (event) => {
             const rect = el.getBoundingClientRect();
             const x = event.clientX - rect.left;
@@ -785,6 +1110,13 @@ function attachInteractiveSpotlights(reduceMotion) {
                 el.style.setProperty("--rx", `${(-py * 3.8).toFixed(2)}deg`);
                 el.style.setProperty("--ry", `${(px * 4.2).toFixed(2)}deg`);
             }
+
+            if (hasMagnetic && rect.width > 0 && rect.height > 0) {
+                const mx = ((x / rect.width - 0.5) * 12).toFixed(1);
+                const my = ((y / rect.height - 0.5) * 10).toFixed(1);
+                el.style.setProperty("--mag-x", `${mx}px`);
+                el.style.setProperty("--mag-y", `${my}px`);
+            }
         };
 
         const onLeave = () => {
@@ -792,6 +1124,10 @@ function attachInteractiveSpotlights(reduceMotion) {
             if (hasTilt) {
                 el.style.setProperty("--rx", "0deg");
                 el.style.setProperty("--ry", "0deg");
+            }
+            if (hasMagnetic) {
+                el.style.setProperty("--mag-x", "0px");
+                el.style.setProperty("--mag-y", "0px");
             }
         };
 
@@ -806,11 +1142,12 @@ function attachInteractiveSpotlights(reduceMotion) {
     return () => handlers.forEach((cleanup) => cleanup());
 }
 
-function easeInOutQuart(t) {
-    return t < 0.5 ? 8 * t * t * t * t : 1 - Math.pow(-2 * t + 2, 4) / 2;
+function easeInOutCubic(t) {
+    return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
 }
 
 function App() {
+    const [lang, setLang] = useState("id");
     const [explored, setExplored] = useState(false);
     const [transitionPhase, setTransitionPhase] = useState("idle");
     const [activeNavSection, setActiveNavSection] = useState("top");
@@ -818,6 +1155,7 @@ function App() {
     const [scrolled, setScrolled] = useState(false);
     const [showBackTop, setShowBackTop] = useState(false);
     const [lightbox, setLightbox] = useState(null);
+    const [selectedProject, setSelectedProject] = useState(null);
     const [toast, setToast] = useState(null);
     const [copiedKey, setCopiedKey] = useState("");
     const copyTimerRef = useRef(0);
@@ -826,6 +1164,8 @@ function App() {
     const unlockTimerRef = useRef(0);
     const revealTimerRef = useRef(0);
     const focusTimerRef = useRef(0);
+
+    const t = translations[lang];
 
     const showToast = (message) => {
         setToast(message);
@@ -874,7 +1214,7 @@ function App() {
         );
     };
 
-    const smoothScrollToId = (id, duration = 900) => {
+    const smoothScrollToId = (id, baseDuration = 820) => {
         if (scrollAnimRef.current) {
             window.cancelAnimationFrame(scrollAnimRef.current);
             scrollAnimRef.current = 0;
@@ -882,21 +1222,20 @@ function App() {
 
         const startY = window.scrollY;
         const targetTop = getTargetScrollTop(id);
-        const reduceMotion = window.matchMedia(
-            "(prefers-reduced-motion: reduce)",
-        ).matches;
+        const distance = Math.abs(targetTop - startY);
 
-        if (reduceMotion || Math.abs(targetTop - startY) < 4) {
+        if (distance < 4) {
             window.scrollTo({ top: targetTop, behavior: "instant" });
             revealSectionById(id, true);
             return;
         }
 
+        const duration = Math.min(1150, Math.max(baseDuration, distance * 0.24));
         const startTime = performance.now();
         const step = (now) => {
             const elapsed = now - startTime;
             const progress = Math.min(1, elapsed / duration);
-            const eased = easeInOutQuart(progress);
+            const eased = easeInOutCubic(progress);
             const nextY = startY + (targetTop - startY) * eased;
             window.scrollTo({ top: nextY, behavior: "instant" });
 
@@ -911,24 +1250,10 @@ function App() {
         scrollAnimRef.current = window.requestAnimationFrame(step);
     };
 
-    const handleExploreUnlock = (targetId = "about") => {
+    const handleExploreUnlock = (targetId = "about", options = {}) => {
         if (transitionPhase !== "idle") return;
 
         if (!explored) {
-            const reduceMotion = window.matchMedia(
-                "(prefers-reduced-motion: reduce)",
-            ).matches;
-
-            if (reduceMotion) {
-                setExplored(true);
-                window.requestAnimationFrame(() => {
-                    const top = getTargetScrollTop(targetId);
-                    window.scrollTo({ top, behavior: "instant" });
-                    revealSectionById(targetId, true);
-                });
-                return;
-            }
-
             setTransitionPhase("entering");
 
             if (unlockTimerRef.current) {
@@ -939,8 +1264,8 @@ function App() {
             }
 
             unlockTimerRef.current = window.setTimeout(() => {
+                setTransitionPhase("settled");
                 setExplored(true);
-                setTransitionPhase("revealing");
 
                 window.requestAnimationFrame(() => {
                     window.requestAnimationFrame(() => {
@@ -952,13 +1277,48 @@ function App() {
                 });
 
                 revealTimerRef.current = window.setTimeout(() => {
-                    setTransitionPhase("idle");
-                }, 760);
-            }, 520);
+                    setTransitionPhase("revealing");
+
+                    unlockTimerRef.current = window.setTimeout(() => {
+                        setTransitionPhase("idle");
+                    }, 720);
+                }, 160);
+            }, 470);
             return;
         }
 
-        smoothScrollToId(targetId, 860);
+        const targetTop = getTargetScrollTop(targetId);
+        const distance = Math.abs(targetTop - window.scrollY);
+        if (options.useMiniCurtain && distance > 180) {
+            if (scrollAnimRef.current) {
+                window.cancelAnimationFrame(scrollAnimRef.current);
+                scrollAnimRef.current = 0;
+            }
+            if (unlockTimerRef.current) {
+                window.clearTimeout(unlockTimerRef.current);
+            }
+            if (revealTimerRef.current) {
+                window.clearTimeout(revealTimerRef.current);
+            }
+
+            setTransitionPhase("quick-enter");
+            unlockTimerRef.current = window.setTimeout(() => {
+                setTransitionPhase("settled");
+                window.scrollTo({ top: targetTop, behavior: "instant" });
+                revealSectionById(targetId, true);
+                window.dispatchEvent(new Event("scroll"));
+
+                revealTimerRef.current = window.setTimeout(() => {
+                    setTransitionPhase("quick-reveal");
+                    unlockTimerRef.current = window.setTimeout(() => {
+                        setTransitionPhase("idle");
+                    }, 440);
+                }, 70);
+            }, 220);
+            return;
+        }
+
+        smoothScrollToId(targetId, 760);
     };
 
     const handleCopy = async (key, text, event) => {
@@ -970,7 +1330,7 @@ function App() {
             // fallback if clipboard is unavailable
         }
         setCopiedKey(key);
-        showToast("Berhasil disalin ke clipboard");
+        showToast(t.contact.copySuccess);
         if (copyTimerRef.current) window.clearTimeout(copyTimerRef.current);
         copyTimerRef.current = window.setTimeout(() => setCopiedKey(""), 2000);
     };
@@ -991,18 +1351,13 @@ function App() {
     }, [explored]);
 
     useEffect(() => {
+        document.documentElement.lang = lang;
+        revealVisibleNodes();
+    }, [lang, explored]);
+
+    useEffect(() => {
         const root = document.documentElement;
         root.classList.add("reveal-ready");
-
-        const reduceMotion = window.matchMedia(
-            "(prefers-reduced-motion: reduce)",
-        ).matches;
-
-        if (reduceMotion) {
-            document
-                .querySelectorAll("[data-reveal]")
-                .forEach((node) => node.classList.add("is-visible"));
-        }
 
         const revealObserver = new IntersectionObserver(
             (entries) => {
@@ -1024,8 +1379,9 @@ function App() {
         });
 
         const depthNodes = Array.from(document.querySelectorAll("[data-depth]"));
-        const navIds = ["top", "about", "education", "projects", "contact"];
-        const slideIds = RAIL_SECTIONS.map(([id]) => id);
+        const timelineEl = document.querySelector(".timeline");
+        const navIds = translations.id.nav.map(([id]) => id);
+        const slideIds = translations.id.rail.map(([id]) => id);
 
         let frame = 0;
         let lastRun = 0;
@@ -1038,23 +1394,37 @@ function App() {
             const progress = maxScroll > 0 ? Math.min(1, y / maxScroll) : 0;
 
             root.style.setProperty("--scroll-progress", progress.toFixed(4));
-            if (!reduceMotion) {
-                root.style.setProperty(
-                    "--parallax-y",
-                    `${Math.min(y * 0.14, 72).toFixed(1)}px`,
-                );
+            root.style.setProperty(
+                "--parallax-y",
+                `${Math.min(y * 0.14, 72).toFixed(1)}px`,
+            );
 
-                for (const node of depthNodes) {
-                    const rect = node.getBoundingClientRect();
-                    if (rect.bottom >= -120 && rect.top <= vh + 120) {
-                        const center = rect.top + rect.height / 2;
-                        const norm = Math.max(
-                            -1,
-                            Math.min(1, (center - vh / 2) / (vh * 0.75)),
-                        );
-                        node.style.setProperty("--depth", norm.toFixed(3));
-                    }
+            for (const node of depthNodes) {
+                const rect = node.getBoundingClientRect();
+                if (rect.bottom >= -120 && rect.top <= vh + 120) {
+                    const center = rect.top + rect.height / 2;
+                    const norm = Math.max(
+                        -1,
+                        Math.min(1, (center - vh / 2) / (vh * 0.75)),
+                    );
+                    node.style.setProperty("--depth", norm.toFixed(3));
                 }
+            }
+
+            if (timelineEl) {
+                const rect = timelineEl.getBoundingClientRect();
+                const startY = vh * 0.78;
+                const filled =
+                    rect.height > 0
+                        ? Math.max(
+                              0,
+                              Math.min(1, (startY - rect.top) / rect.height),
+                          )
+                        : 0;
+                timelineEl.style.setProperty(
+                    "--timeline-progress",
+                    filled.toFixed(3),
+                );
             }
 
             setScrolled((prev) => {
@@ -1115,7 +1485,7 @@ function App() {
             }
         };
 
-        const cleanupSpotlight = attachInteractiveSpotlights(reduceMotion);
+        const cleanupSpotlight = attachInteractiveSpotlights();
 
         syncScroll();
         window.addEventListener("scroll", onScroll, { passive: true });
@@ -1163,8 +1533,11 @@ function App() {
 
             {explored && (
                 <Header
+                    navLinks={t.nav}
                     activeNavSection={activeNavSection}
                     scrolled={scrolled}
+                    lang={lang}
+                    onLangChange={setLang}
                     onNavigate={handleExploreUnlock}
                 />
             )}
@@ -1173,6 +1546,7 @@ function App() {
 
             {explored && (
                 <SectionRail
+                    sections={t.rail}
                     activeSlide={activeSlide}
                     onNavigate={handleExploreUnlock}
                 />
@@ -1183,6 +1557,14 @@ function App() {
                     className={`page-section cover-page${transitionPhase === "entering" ? " is-departing" : ""}${explored ? " is-unlocked" : " is-gated"}`}
                     id="top"
                 >
+                    <CoverParticles />
+
+                    {!explored && (
+                        <div className="cover-lang-float">
+                            <LangToggle lang={lang} onChange={setLang} />
+                        </div>
+                    )}
+
                     <div className="cover-photo-wrap">
                         <img
                             className="cover-photo"
@@ -1200,11 +1582,9 @@ function App() {
                                     className="status-pulse"
                                     aria-hidden="true"
                                 />
-                                Available for Work
+                                {t.cover.available}
                             </span>
-                            <p className="cover-eyebrow">
-                                Software &amp; Web Developer
-                            </p>
+                            <RoleRotator roles={t.cover.roles} />
                         </div>
                         <h1>
                             <span className="title-mask">
@@ -1216,19 +1596,20 @@ function App() {
                             </span>
                         </h1>
                         <div className="presented">
-                            <span>Presented by</span>
+                            <span>{t.cover.presentedBy}</span>
                             <strong>Dafa</strong>
                         </div>
                         <div className="cover-actions">
                             <button
                                 type="button"
+                                data-magnetic
                                 className={`explore-button${transitionPhase === "entering" ? " is-launching" : ""}`}
                                 onClick={() => handleExploreUnlock("about")}
                             >
                                 <span>
                                     {explored
-                                        ? "Explore Portfolio"
-                                        : "Explore Now"}
+                                        ? t.cover.exploreAgain
+                                        : t.cover.exploreNow}
                                 </span>
                                 <IconArrowRight />
                             </button>
@@ -1246,7 +1627,7 @@ function App() {
                             }}
                         >
                             <span className="scroll-cue-line" />
-                            <span>Scroll</span>
+                            <span>{t.cover.scroll}</span>
                         </a>
                     )}
                 </section>
@@ -1278,32 +1659,20 @@ function App() {
                         <section className="page-section about-page" id="about">
                             <div className="about-copy" data-reveal="up">
                                 <span className="section-kicker">
-                                    01 · Profile
+                                    {t.about.kicker}
                                 </span>
-                                <h2 className="page-title">About Me</h2>
-                                <p>
-                                    Lulusan Diploma III Teknik Informatika dari
-                                    Politeknik Elektronika Negeri Surabaya
-                                    (PENS) dengan minat dan pengalaman di bidang
-                                    Web Development dan Software Development.
-                                    Memiliki pengalaman sebagai Software
-                                    Developer serta pengalaman mengembangkan
-                                    aplikasi menggunakan Laravel, PHP,
-                                    JavaScript, MySQL, Flutter dll. Terbiasa
-                                    mempelajari teknologi baru, bekerja secara
-                                    mandiri maupun dalam tim, serta
-                                    menyelesaikan tugas pengembangan aplikasi
-                                    sesuai kebutuhan.
-                                </p>
+                                <h2 className="page-title">{t.about.title}</h2>
+                                <p>{t.about.bio}</p>
                                 <div className="about-actions">
                                     <a
                                         className="resume-button"
+                                        data-magnetic
                                         href="/downloads/CV-Muhammad-Abi-Dafa-Afandi.pdf"
                                         target="_blank"
                                         rel="noopener noreferrer"
                                     >
                                         <IconDownload />
-                                        <span>My Resume (CV)</span>
+                                        <span>{t.about.resume}</span>
                                     </a>
                                 </div>
                             </div>
@@ -1338,29 +1707,29 @@ function App() {
                                     />
                                 </div>
                                 <div className="education-copy">
-                                    <strong>Teknik Informatika</strong>
-                                    <span>
-                                        POLITEKNIK ELEKTRONIKA NEGERI SURABAYA
-                                    </span>
+                                    <strong>{t.education.major}</strong>
+                                    <span>{t.education.campus}</span>
                                     <div className="education-meta">
                                         <span>2023–2026</span>
-                                        <AnimatedIpk value={3.47} />
+                                        <AnimatedIpk value={3.47} lang={lang} />
                                     </div>
                                     <strong className="competency-title">
-                                        Bidang Kompetensi
+                                        {t.education.competencyTitle}
                                     </strong>
                                     <ul className="competency-grid">
-                                        {COMPETENCIES.map((item, index) => (
-                                            <li
-                                                key={item}
-                                                data-reveal="up"
-                                                style={{
-                                                    "--reveal-delay": `${index * 70}ms`,
-                                                }}
-                                            >
-                                                {item}
-                                            </li>
-                                        ))}
+                                        {t.education.competencies.map(
+                                            (item, index) => (
+                                                <li
+                                                    key={index}
+                                                    data-reveal="up"
+                                                    style={{
+                                                        "--reveal-delay": `${index * 70}ms`,
+                                                    }}
+                                                >
+                                                    {item}
+                                                </li>
+                                            ),
+                                        )}
                                     </ul>
                                 </div>
                             </div>
@@ -1371,9 +1740,11 @@ function App() {
                             >
                                 <div className="graduation-header">
                                     <span className="section-kicker">
-                                        02 · Academic Milestone
+                                        {t.education.kicker}
                                     </span>
-                                    <h2 className="page-title">Education</h2>
+                                    <h2 className="page-title">
+                                        {t.education.title}
+                                    </h2>
                                 </div>
                                 <div
                                     className="grad-depth-wrap"
@@ -1405,6 +1776,65 @@ function App() {
                         </section>
 
                         <section
+                            className="page-section experience-page"
+                            id="experience"
+                        >
+                            <div className="experience-header" data-reveal="up">
+                                <span className="section-kicker">
+                                    {t.experience.kicker}
+                                </span>
+                                <h2 className="page-title">
+                                    {t.experience.title}
+                                </h2>
+                                <p className="experience-subtitle">
+                                    {t.experience.subtitle}
+                                </p>
+                            </div>
+
+                            <div className="timeline">
+                                <span className="timeline-spine" aria-hidden="true">
+                                    <span className="timeline-spine-fill" />
+                                </span>
+
+                                {t.experience.items.map((item, index) => (
+                                    <article
+                                        key={index}
+                                        className="timeline-item"
+                                        data-reveal="up"
+                                        style={{
+                                            "--reveal-delay": `${index * 90}ms`,
+                                        }}
+                                    >
+                                        <span
+                                            className="timeline-node"
+                                            aria-hidden="true"
+                                        />
+                                        <div
+                                            className="timeline-card spotlight-card"
+                                            data-spotlight
+                                        >
+                                            <div className="timeline-meta">
+                                                <span className="timeline-period">
+                                                    {item.period}
+                                                </span>
+                                                <span className="timeline-badge">
+                                                    {item.badge}
+                                                </span>
+                                            </div>
+                                            <h3>{item.role}</h3>
+                                            <p className="timeline-org">
+                                                {item.org}
+                                            </p>
+                                            <p className="timeline-summary">
+                                                {item.summary}
+                                            </p>
+                                        </div>
+                                    </article>
+                                ))}
+                            </div>
+                        </section>
+
+                        <section
                             className="page-section soft-page"
                             id="soft-skills"
                         >
@@ -1428,13 +1858,13 @@ function App() {
                             </div>
                             <div className="soft-copy" data-reveal="up">
                                 <span className="section-kicker">
-                                    03 · Interpersonal
+                                    {t.soft.kicker}
                                 </span>
-                                <h2 className="page-title">Soft Skill</h2>
+                                <h2 className="page-title">{t.soft.title}</h2>
                                 <ul>
-                                    {SOFT_SKILLS.map((skill, index) => (
+                                    {t.soft.items.map((skill, index) => (
                                         <li
-                                            key={skill}
+                                            key={index}
                                             className="spotlight-card"
                                             data-reveal="up"
                                             data-spotlight
@@ -1459,11 +1889,11 @@ function App() {
                         >
                             <div className="hard-copy" data-reveal="up">
                                 <span className="section-kicker">
-                                    04 · Technical Stack
+                                    {t.hard.kicker}
                                 </span>
-                                <h2 className="page-title">Hard Skill</h2>
+                                <h2 className="page-title">{t.hard.title}</h2>
                                 <div className="hard-groups">
-                                    {HARD_SKILL_GROUPS.map((group, index) => (
+                                    {t.hard.groups.map((group, index) => (
                                         <article
                                             key={group.number}
                                             className="hard-card spotlight-card"
@@ -1476,12 +1906,53 @@ function App() {
                                             <b>{group.number}</b>
                                             <div>
                                                 <span>{group.title}</span>
-                                                <ul>
-                                                    {group.items.map((item) => (
-                                                        <li key={item}>
-                                                            {item}
-                                                        </li>
-                                                    ))}
+                                                <ul className="hard-skill-list">
+                                                    {group.items.map(
+                                                        (item, idx) => (
+                                                            <li
+                                                                key={idx}
+                                                                className="hard-skill-item"
+                                                            >
+                                                                <div className="skill-item-head">
+                                                                    <span
+                                                                        className="skill-badge"
+                                                                        aria-hidden="true"
+                                                                    >
+                                                                        {getSkillToken(
+                                                                            item.label,
+                                                                        )}
+                                                                    </span>
+                                                                    <span className="skill-label">
+                                                                        {
+                                                                            item.label
+                                                                        }
+                                                                    </span>
+                                                                    <small className="skill-pct">
+                                                                        {
+                                                                            item.level
+                                                                        }
+                                                                        %
+                                                                    </small>
+                                                                </div>
+                                                                <span
+                                                                    className="skill-bar"
+                                                                    aria-hidden="true"
+                                                                >
+                                                                    <span
+                                                                        className="skill-bar-fill"
+                                                                        style={{
+                                                                            "--skill-ratio": (
+                                                                                item.level /
+                                                                                100
+                                                                            ).toFixed(
+                                                                                2,
+                                                                            ),
+                                                                        }}
+                                                                    />
+                                                                </span>
+                                                            </li>
+                                                        ),
+                                                    )}
                                                 </ul>
                                             </div>
                                         </article>
@@ -1521,18 +1992,22 @@ function App() {
                         >
                             <div className="favorite-header" data-reveal="up">
                                 <span className="section-kicker">
-                                    05 · Featured Works
+                                    {t.projects.kicker}
                                 </span>
                                 <h2 className="page-title">
-                                    My Favorite Portfolio
+                                    {t.projects.title}
                                 </h2>
                                 <p className="favorite-subtitle">
-                                    Geser kartu proyek ke kiri atau kanan untuk
-                                    menjelajahi karya pilihan saya.
+                                    {t.projects.subtitle}
                                 </p>
                             </div>
 
-                            <ProjectCarousel onZoom={setLightbox} />
+                            <ProjectCarousel
+                                lang={lang}
+                                copy={t.projects}
+                                onZoom={setLightbox}
+                                onSelectProject={setSelectedProject}
+                            />
                         </section>
 
                         <section
@@ -1555,15 +2030,40 @@ function App() {
                             </div>
                             <div className="contact-copy" data-reveal="up">
                                 <span className="section-kicker">
-                                    06 · Get in Touch
+                                    {t.contact.kicker}
                                 </span>
-                                <h2 className="page-title">My Contact</h2>
+                                <h2 className="page-title">
+                                    {t.contact.title}
+                                </h2>
                                 <div className="contact-list">
+                                    <a
+                                        className="contact-item contact-item-link contact-whatsapp spotlight-card"
+                                        href="https://wa.me/6285646144358"
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                        data-spotlight
+                                        data-reveal="up"
+                                        style={{ "--reveal-delay": "40ms" }}
+                                    >
+                                        <span className="contact-icon">
+                                            <IconWhatsApp />
+                                        </span>
+                                        <span className="contact-text">
+                                            {t.contact.whatsappLabel}
+                                        </span>
+                                        <span
+                                            className="contact-arrow"
+                                            aria-hidden="true"
+                                        >
+                                            <IconArrowRight />
+                                        </span>
+                                    </a>
+
                                     <div
                                         className="contact-item spotlight-card"
                                         data-spotlight
                                         data-reveal="up"
-                                        style={{ "--reveal-delay": "60ms" }}
+                                        style={{ "--reveal-delay": "90ms" }}
                                     >
                                         <a
                                             className="contact-main"
@@ -1610,7 +2110,7 @@ function App() {
                                         rel="noopener noreferrer"
                                         data-spotlight
                                         data-reveal="up"
-                                        style={{ "--reveal-delay": "130ms" }}
+                                        style={{ "--reveal-delay": "150ms" }}
                                     >
                                         <span className="contact-icon">
                                             <IconGlobe />
@@ -1630,7 +2130,7 @@ function App() {
                                         className="contact-item spotlight-card"
                                         data-spotlight
                                         data-reveal="up"
-                                        style={{ "--reveal-delay": "200ms" }}
+                                        style={{ "--reveal-delay": "210ms" }}
                                     >
                                         <a
                                             className="contact-main"
@@ -1680,7 +2180,7 @@ function App() {
                                             <IconPin />
                                         </span>
                                         <span className="contact-text">
-                                            Lamongan
+                                            {t.contact.location}
                                         </span>
                                     </p>
                                 </div>
@@ -1693,12 +2193,11 @@ function App() {
                         >
                             <div className="thanks-copy" data-reveal="up">
                                 <span className="section-kicker">
-                                    07 · Closing
+                                    {t.thanks.kicker}
                                 </span>
-                                <h2 className="page-title">Thank You</h2>
+                                <h2 className="page-title">{t.thanks.title}</h2>
                                 <p className="thanks-subtitle">
-                                    Muhammad Abi Dafa Afandi · Software &amp;
-                                    Web Developer
+                                    {t.thanks.subtitle}
                                 </p>
                             </div>
                             <div
@@ -1721,8 +2220,8 @@ function App() {
 
             {explored && (
                 <footer className="site-footer">
-                    <span>© 2026 Muhammad Abi Dafa Afandi</span>
-                    <span>Diploma III Teknik Informatika · PENS</span>
+                    <span>{t.footer.rights}</span>
+                    <span>{t.footer.campus}</span>
                 </footer>
             )}
 
@@ -1746,6 +2245,14 @@ function App() {
                     <IconArrowUp />
                 </a>
             )}
+
+            <ProjectDetailModal
+                project={selectedProject}
+                lang={lang}
+                copy={t.projects}
+                onClose={() => setSelectedProject(null)}
+                onZoom={setLightbox}
+            />
 
             <Lightbox item={lightbox} onClose={() => setLightbox(null)} />
         </>
