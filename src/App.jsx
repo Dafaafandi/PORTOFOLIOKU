@@ -890,6 +890,8 @@ function ProjectCarousel({ lang, copy, onZoom, onSelectProject }) {
                                     style={{
                                         zIndex,
                                         opacity,
+                                        pointerEvents:
+                                            abs > 2.35 ? "none" : "auto",
                                         transform: `translate3d(-50%, -50%, 0) perspective(1400px) translateX(${xPercent}%) translateZ(${zDepth}px) rotateY(${rotY}deg) scale(${scale})`,
                                     }}
                                     onClick={() => {

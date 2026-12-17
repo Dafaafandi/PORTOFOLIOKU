@@ -154,9 +154,9 @@ export const translations = {
         },
         projects: {
             kicker: "06 · Karya Pilihan",
-            title: "My Favorite Portfolio",
+            title: "My Portfolio",
             subtitle:
-                "Geser kartu proyek ke kiri atau kanan, atau filter berdasarkan kategori.",
+                "",
             detailBtn: "Detail Proyek",
             zoomBtn: "Perbesar Gambar",
             emptyFilter: "Belum ada proyek pada kategori ini.",

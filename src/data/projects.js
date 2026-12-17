@@ -150,6 +150,7 @@ export const projects = [
         images: ["/images/portfolio-hcdev.png"],
         alt: "Human Capital Development Petrokimia Gresik",
         isLightCard: true,
+        liveUrl: "https://hcdev-web.mamorasoft.com/",
         stack: ["Magang Industri", "Web & Mobile", "Petrokimia Gresik"],
     },
     {
@@ -188,5 +189,45 @@ export const projects = [
         isPortfolioCard: true,
         liveUrl: "https://abidafaaa.vercel.app/",
         stack: ["React", "Vue 3", "Vite", "CSS 3D & Motion"],
+    },
+    {
+        id: "absensi-os",
+        number: "06",
+        title: "ABSENSI HARIAN KARYAWAN OS",
+        filterTags: ["web"],
+        category: {
+            id: "Sistem Kehadiran Multi-Site",
+            en: "Multi-Site Attendance System",
+        },
+        role: {
+            id: "Fullstack Web Developer",
+            en: "Fullstack Web Developer",
+        },
+        period: "2026",
+        description: {
+            id: "Sistem web absensi harian karyawan outsourcing (Absensi OS Multi-Site) dengan pencatatan jam masuk/pulang real-time WIB, rekap kehadiran per site penempatan, serta pengelolaan data karyawan.",
+            en: "Multi-site outsourcing employee attendance web system (Absensi OS) featuring real-time WIB check-in/check-out logging, per-site attendance tracking, and workforce master data management.",
+        },
+        highlights: {
+            id: [
+                "Dashboard Absensi Harian dengan ringkasan real-time (Total Aktif, Sudah Masuk, Sedang Bertugas, Pulang) dan jam otomatis WIB",
+                "Pencatatan kehadiran masuk & pulang per site penempatan beserta catatan shift dan filter lokasi instan",
+                "Modul Data Karyawan & Site Penempatan (Surabaya, Jakarta, dll.) lengkap dengan pencarian, tambah site, serta tambah & edit karyawan",
+            ],
+            en: [
+                "Daily attendance dashboard displaying live workforce KPIs and synchronized automatic WIB (UTC+7) clock",
+                "Per-site check-in and check-out recording with optional shift notes and instant site filtering",
+                "Workforce & Multi-Site management module supporting site creation, search filtering, and employee profile editing",
+            ],
+        },
+        image: "/images/portfolio-absensi-harian.jpg",
+        images: [
+            "/images/portfolio-absensi-harian.jpg",
+            "/images/portfolio-absensi-karyawan.jpg",
+        ],
+        alt: "Tampilan sistem Absensi Harian Karyawan OS Multi-Site",
+        isLightCard: true,
+        liveUrl: "https://abidafaaa.infinityfree.me/",
+        stack: ["Web App", "Multi-Site", "Real-Time WIB", "Workforce CRUD"],
     },
 ];
